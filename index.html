@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2027 다이어리</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap">
+<style>
+:root{
+  --desk:#e9dfcf; --paper:#fbf4e2; --ink:#4a3b2c; --line:#e3d5b8; --soft:#9a8668;
+  --m1:#ffc9d6; --m2:#ffe58f; --m3:#c9efc0; --m4:#b8dcf6; --m5:#d6c6f2;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --desk:#2b2620; --ink:#4a3b2c; }
+}
+:root[data-theme="dark"]{ --desk:#2b2620; }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:'Gaegu','Nanum Pen Script','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:20px;display:flex;justify-content:center}
+.book{width:100%;max-width:480px;min-height:100vh;background:var(--paper);position:relative;padding:18px 16px 40px 46px;box-shadow:0 0 20px rgba(0,0,0,.18)}
+.spring{position:absolute;left:0;top:0;bottom:0;width:34px;background:
+  radial-gradient(circle at 17px 50%, #8a7a66 0 3px, transparent 4px) 0 0/34px 30px repeat-y,
+  linear-gradient(90deg,#e6d9bf,#f3e9d2);border-right:1px dashed #d8c7a3}
+.spring::after{content:"";position:absolute;left:4px;right:-6px;top:0;bottom:0;background:
+  linear-gradient(#b9b9b9,#7d7d7d) 0 0/26px 5px no-repeat;
+  background:repeating-linear-gradient(to bottom,transparent 0 12px,#9a9a9a 12px 17px,transparent 17px 30px);border-radius:3px;opacity:.85}
+h1{margin:0 0 4px;font-size:30px;text-align:center}
+.banner{background:#fff8d6;border:1.5px dashed #d9c27a;border-radius:10px;padding:8px 12px;margin:8px 0 12px;font-size:19px;line-height:1.4;transform:rotate(-.5deg)}
+.nav{display:flex;align-items:center;justify-content:space-between;margin:6px 0}
+.nav b{font-size:26px}
+button{font-family:inherit;font-size:20px;color:var(--ink);background:none;border:1.5px solid var(--soft);border-radius:10px;padding:6px 14px;cursor:pointer}
+button:disabled{opacity:.3}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{text-align:center;color:var(--soft);font-size:18px}
+.dow:first-child,.day.sun .n{color:#c0584f}
+.dow:nth-child(7),.day.sat .n{color:#4f7fc0}
+.day{aspect-ratio:1/1.1;border:1px solid var(--line);border-radius:6px;padding:2px 3px;position:relative;background:transparent;text-align:left;font-size:18px;display:block;width:100%}
+.day.empty{border:none;pointer-events:none}
+.day .n{position:relative;z-index:1}
+.day .mk{position:absolute;left:3px;right:3px;top:38%;height:46%;border-radius:4px 10px 6px 12px;transform:rotate(-2deg);opacity:.95}
+.day .dot{position:absolute;right:4px;bottom:3px;font-size:13px;color:var(--soft);z-index:1}
+.day.today{outline:2px solid #e0a43c}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:14px;font-size:17px}
+.legend span i{display:inline-block;width:20px;height:11px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.hint{color:var(--soft);font-size:17px;text-align:center;margin-top:10px}
+.sec{margin:14px 0 4px;font-size:22px;font-weight:700}
+.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.moods button{padding:8px 0;font-size:17px;border-radius:8px;line-height:1.15}
+.moods button.on{border-color:var(--ink);font-weight:700;box-shadow:0 2px 0 var(--ink)}
+textarea{width:100%;min-height:256px;border:none;outline:none;resize:vertical;font-family:inherit;font-size:21px;color:var(--ink);line-height:32px;padding:0 4px;background:
+  repeating-linear-gradient(to bottom,transparent 0 31px,#d9c9a6 31px 32px) local;background-color:#fffaf0}
+.todo{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:4px 0}
+.todo input[type=checkbox]{width:24px;height:24px;accent-color:#c28a3a;flex:none}
+.todo input[type=text]{flex:1;border:none;outline:none;background:transparent;font-family:inherit;font-size:21px;color:var(--ink);min-width:0}
+.todo input.done{text-decoration:line-through;color:var(--soft)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}
+a.cal{display:block;text-align:center;margin-top:12px;padding:8px;border:1.5px solid var(--soft);border-radius:10px;color:var(--ink);text-decoration:none}
+.saved{text-align:center;color:var(--soft);font-size:16px;margin-top:8px;min-height:20px}
+</style>
+</head>
+<body>
+<div class="book"><div class="spring"></div><div id="app"></div></div>
+<script>
+var KEY='diary2027', MOODS=[['아주 좋은','var(--m1)'],['좋은','var(--m2)'],['보통','var(--m3)'],['별로','var(--m4)'],['힘듬','var(--m5)']];
+var data={}; try{data=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){data={}}
+var cloud=null, saveTimer=null, syncMsg='이 기기에만 저장 중';
+function say(t){var s=document.getElementById('saved');if(s)s.textContent=t}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
+  if(!cloud){say('저장됐어요 ✓ (이 기기)');return}
+  say('저장 중…');
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(function(){
+    cloud.set({entries:data}).then(function(){say('저장됐어요 ✓ (모든 기기에 동기화)')}).catch(function(){say('이 기기에는 저장됐지만 클라우드 저장에 실패했어요')});
+  },600);
+}
+var app=document.getElementById('app'), month=0, sel=null;
+var now=new Date(), todayStr=ymd(now.getFullYear(),now.getMonth(),now.getDate());
+if(now.getFullYear()===2027) month=now.getMonth();
+function p2(n){return (n<10?'0':'')+n}
+function ymd(y,m,d){return y+'-'+p2(m+1)+'-'+p2(d)}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+function entry(k){if(!data[k])data[k]={mood:-1,text:'',todos:[{t:'',d:false},{t:'',d:false},{t:'',d:false}]};return data[k]}
+function hasTodos(e){return e&&e.todos&&e.todos.some(function(x){return x.t})}
+function wd(k){return ['일','월','화','수','목','금','토'][new Date(k+'T00:00:00').getDay()]}
+
+function banner(){
+  if(now.getFullYear()!==2027) return '<div class="banner">다이어리는 2027년 1월 1일부터 시작돼요. 날짜를 눌러 미리 써볼 수도 있어요.</div>';
+  var e=data[todayStr], list=e&&e.todos?e.todos.filter(function(x){return x.t&&!x.d}):[];
+  var h='<b>오늘 할 일</b> ';
+  if(list.length) return '<div class="banner">'+h+list.map(function(x){return '· '+esc(x.t)}).join(' ')+'</div>';
+  if(hasTodos(e)) return '<div class="banner">'+h+'모두 끝냈어요! 🎉</div>';
+  return '<div class="banner">'+h+'아직 적어둔 할 일이 없어요.</div>';
+}
+function calView(){
+  var first=new Date(2027,month,1).getDay(), days=new Date(2027,month+1,0).getDate(), h='';
+  h+='<h1>2027 다이어리</h1>'+banner();
+  h+='<div class="nav"><button id="prev" '+(month===0?'disabled':'')+'>◀</button><b>'+(month+1)+'월</b><button id="next" '+(month===11?'disabled':'')+'>▶</button></div>';
+  h+='<div class="grid">'+['일','월','화','수','목','금','토'].map(function(d){return '<div class="dow">'+d+'</div>'}).join('');
+  for(var i=0;i<first;i++) h+='<div class="day empty"></div>';
+  for(var d=1;d<=days;d++){
+    var k=ymd(2027,month,d), e=data[k], dw=(first+d-1)%7;
+    var mk=e&&e.mood>=0?'<span class="mk" style="background:'+MOODS[e.mood][1]+'"></span>':'';
+    var dot=e&&(e.text||hasTodos(e))?'<span class="dot">✎</span>':'';
+    h+='<button class="day'+(dw===0?' sun':dw===6?' sat':'')+(k===todayStr?' today':'')+'" data-k="'+k+'">'+mk+'<span class="n">'+d+'</span>'+dot+'</button>';
+  }
+  h+='</div><div class="legend">'+MOODS.map(function(m){return '<span><i style="background:'+m[1]+'"></i>'+m[0]+'</span>'}).join('')+'</div>';
+  h+='<div class="hint">날짜를 누르면 그날의 일기를 쓸 수 있어요</div><div class="hint">'+syncMsg+'</div>';
+  app.innerHTML=h;
+  document.getElementById('prev').onclick=function(){month--;calView()};
+  document.getElementById('next').onclick=function(){month++;calView()};
+  Array.prototype.forEach.call(app.querySelectorAll('.day[data-k]'),function(b){b.onclick=function(){sel=b.getAttribute('data-k');dayView();window.scrollTo(0,0)}});
+}
+function dayView(){
+  var e=entry(sel), p=sel.split('-'), h='';
+  h+='<div class="row"><button id="back">← 달력</button><b>'+(+p[1])+'월 '+(+p[2])+'일 ('+wd(sel)+')</b></div>';
+  h+='<div class="sec">오늘의 기분</div><div class="moods">'+MOODS.map(function(m,i){return '<button data-m="'+i+'" class="'+(e.mood===i?'on':'')+'" style="background:'+(e.mood===i?m[1]:'transparent')+'">'+m[0]+'</button>'}).join('')+'</div>';
+  h+='<div class="sec">오늘의 할 일 (3개까지)</div>';
+  for(var i=0;i<3;i++) h+='<div class="todo"><input type="checkbox" data-c="'+i+'" '+(e.todos[i].d?'checked':'')+'><input type="text" data-t="'+i+'" maxlength="40" placeholder="할 일 '+(i+1)+'" value="'+esc(e.todos[i].t)+'" class="'+(e.todos[i].d?'done':'')+'"></div>';
+  h+='<div id="calbox"></div>';
+  h+='<div class="sec">일기</div><textarea id="txt" placeholder="오늘 하루는 어땠나요?">'+esc(e.text)+'</textarea><div class="saved" id="saved"></div>';
+  app.innerHTML=h;
+  document.getElementById('back').onclick=function(){sel=null;calView()};
+  Array.prototype.forEach.call(app.querySelectorAll('[data-m]'),function(b){b.onclick=function(){var i=+b.getAttribute('data-m');e.mood=(e.mood===i?-1:i);save();dayView()}});
+  Array.prototype.forEach.call(app.querySelectorAll('[data-c]'),function(c){c.onchange=function(){var i=+c.getAttribute('data-c');e.todos[i].d=c.checked;app.querySelector('[data-t="'+i+'"]').classList.toggle('done',c.checked);save()}});
+  Array.prototype.forEach.call(app.querySelectorAll('[data-t]'),function(t){t.oninput=function(){e.todos[+t.getAttribute('data-t')].t=t.value;save();calBtn()}});
+  document.getElementById('txt').oninput=function(){e.text=this.value;save()};
+  calBtn();
+}
+function calBtn(){
+  var e=entry(sel), box=document.getElementById('calbox'); if(!box)return;
+  var list=e.todos.filter(function(x){return x.t});
+  if(!list.length){box.innerHTML='';return}
+  var d=sel.replace(/-/g,'');
+  var url='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('다이어리 할 일')+'&dates='+d+'T080000/'+d+'T083000&details='+encodeURIComponent(list.map(function(x){return '- '+x.t}).join('\n'));
+  box.innerHTML='<a class="cal" target="_blank" rel="noopener" href="'+url+'">⏰ 오전 8시 알림으로 캘린더에 추가</a>';
+}
+calView();
+(async function(){
+  try{
+    if(!window.claude) return;
+    var db=await claude.use('db'), user=await claude.use('user');
+    if(!db||!user) return;
+    var id=await user.id(); if(!id) return;
+    var ref=db.doc('data/users/'+id+'/diary');
+    var snap=await ref.get();
+    var remote=snap.exists?(snap.data().entries||{}):{};
+    var push=!snap.exists;
+    Object.keys(remote).forEach(function(k){if(k!==sel)data[k]=remote[k]});
+    Object.keys(data).forEach(function(k){if(!remote[k])push=true});
+    cloud=ref; syncMsg='☁ 모든 기기와 동기화 중';
+    try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
+    if(push){await ref.set({entries:data})}
+    if(sel===null) calView();
+  }catch(e){ cloud=null; syncMsg='이 기기에만 저장 중'; }
+})();
+</script>
+</body>
+</html>
